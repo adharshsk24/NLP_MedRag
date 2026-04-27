@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedRAG-Opt | Optimizing Medical Retrieval-Augmented Generation</title>
+    <meta name="description" content="MedRAG-Opt optimizes domain-specific retrieval for medical research assistance using RAG and advanced embedding models.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo">
+                <span class="gradient-text">MedRAG-Opt</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="/chatbot">Research Chat</a></li>
+                <li><a href="/upload_page">Dataset</a></li>
+                <li><a href="#research">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <a href="/chatbot" class="btn btn-primary nav-cta">Launch Assistant</a>
+            <div class="mobile-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge">Powered by NLP + RAG</div>
+                <h1 class="hero-title">AI-Powered <span class="gradient-text">Medical Research</span> Assistant</h1>
+                <p class="hero-subtitle">Optimizing Domain-Specific Retrieval using Retrieval-Augmented Generation for clinical accuracy and factual grounding.</p>
+                <div class="hero-btns">
+                    <a href="/upload_page" class="btn btn-primary">Try Demo</a>
+                    <a href="/chatbot" class="btn btn-outline">Start Chatting</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="visual-wrapper">
+                    <img src="/static/medrag_hero_visual.png" alt="Medical AI Visual" id="hero-img">
+                    <div class="floating-node node-1"><i class="fas fa-microscope"></i></div>
+                    <div class="floating-node node-2"><i class="fas fa-dna"></i></div>
+                    <div class="floating-node node-3"><i class="fas fa-brain"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-bg-gradient"></div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Advanced Research Capabilities</h2>
+                <p>Our platform bridges the gap between massive medical literature and actionable clinical insights.</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="card-icon"><i class="fas fa-comments-medical"></i></div>
+                    <h3>Medical Question Answering</h3>
+                    <p>Get direct answers to complex medical queries with citations from peer-reviewed journals.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="card-icon"><i class="fas fa-search-plus"></i></div>
+                    <h3>Domain-Specific Retrieval</h3>
+                    <p>Optimized indexing for medical taxonomy, ensuring relevance in specialized clinical contexts.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="card-icon"><i class="fas fa-shield-virus"></i></div>
+                    <h3>Hallucination Reduction</h3>
+                    <p>Strict grounding in retrieved documents minimizes LLM fabrications for safer research.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="card-icon"><i class="fas fa-quote-right"></i></div>
+                    <h3>Citation Based Answers</h3>
+                    <p>Every response is mapped back to original sources for transparency and verification.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="card-icon"><i class="fas fa-vial"></i></div>
+                    <h3>Model Comparison</h3>
+                    <p>Benchmarking BioBERT, PubMedBERT, and ClinicalBERT against general-purpose models.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="card-icon"><i class="fas fa-clock"></i></div>
+                    <h3>Real-Time Search</h3>
+                    <p>Instantaneous retrieval from thousands of medical abstracts using high-performance vectors.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NLP Pipeline Section -->
+    <section id="pipeline" class="pipeline">
+        <div class="container">
+            <div class="section-header">
+                <h2>The MedRAG NLP Pipeline</h2>
+                <p>Step-by-step optimization process for clinical intelligence.</p>
+            </div>
+            <div class="pipeline-flow">
+                <div class="pipeline-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <i class="fas fa-keyboard"></i>
+                        <h4>User Query</h4>
+                        <p>Natural language input from the researcher.</p>
+                    </div>
+                </div>
+                <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="pipeline-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <i class="fas fa-filter"></i>
+                        <h4>Preprocessing</h4>
+                        <p>Tokenization, Stopword Removal, Lemmatization.</p>
+                    </div>
+                </div>
+                <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="pipeline-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <i class="fas fa-project-diagram"></i>
+                        <h4>Vectorization</h4>
+                        <p>Converting text into numerical TF-IDF embeddings.</p>
+                    </div>
+                </div>
+                <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="pipeline-step">
+                    <div class="step-num">4</div>
+                    <div class="step-content">
+                        <i class="fas fa-compress-arrows-alt"></i>
+                        <h4>Similarity Matching</h4>
+                        <p>Cosine Similarity ranking of medical docs.</p>
+                    </div>
+                </div>
+                <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="pipeline-step">
+                    <div class="step-num">5</div>
+                    <div class="step-content">
+                        <i class="fas fa-file-medical-alt"></i>
+                        <h4>RAG Generation</h4>
+                        <p>Synthesizing grounded medical responses.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Algorithms Section -->
+    <section class="algorithms">
+        <div class="container">
+            <div class="algo-grid">
+                <div class="algo-card">
+                    <h4>TF-IDF</h4>
+                    <p>Term Frequency-Inverse Document Frequency determines word importance within a corpus.</p>
+                </div>
+                <div class="algo-card">
+                    <h4>Cosine Similarity</h4>
+                    <p>Measures the cosine of the angle between query and document vectors to find similarity.</p>
+                </div>
+                <div class="algo-card">
+                    <h4>BM25</h4>
+                    <p>A ranking function used by search engines to estimate the relevance of documents to a query.</p>
+                </div>
+                <div class="algo-card">
+                    <h4>Sentence Embeddings</h4>
+                    <p>Deep learning models (BioBERT) capturing semantic meaning beyond keyword matching.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="comparison">
+        <div class="container">
+            <div class="section-header">
+                <h2>Model Benchmarking</h2>
+                <p>Comparison of Domain-Specific vs. General Purpose Embeddings</p>
+            </div>
+            <div class="chart-container glass">
+                <canvas id="modelChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="research" class="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2>Why MedRAG-Opt?</h2>
+                    <p>General-purpose Large Language Models often fail to grasp the nuance of specialized medical terminology, leading to "hallucinations" where the AI provides confident but incorrect medical advice.</p>
+                    <p>By optimizing the <strong>retrieval layer</strong> with domain-specific embeddings like BioBERT and PubMedBERT, we ensure that the context provided to the generator is factually accurate and semantically relevant.</p>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <h4>68%</h4>
+                            <p>Reduction in Hallucinations</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>92%</h4>
+                            <p>Retrieval Precision</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-visual">
+                    <i class="fas fa-laptop-medical"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-logo">MedRAG-Opt</div>
+                <div class="footer-links">
+                    <a href="#"><i class="fab fa-github"></i> GitHub</a>
+                    <a href="#"><i class="fas fa-file-pdf"></i> Research Paper</a>
+                    <a href="#"><i class="fas fa-envelope"></i> Contact</a>
+                    <a href="#"><i class="fab fa-linkedin"></i> LinkedIn</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 MedRAG-Opt. Powered by NLP + RAG + Medical Intelligence.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedRAG-Opt | Upload Dataset</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .upload-page { padding: 100px 0; min-height: 100vh; background: #f8fafc; }
+        .upload-container { max-width: 800px; margin: 0 auto; background: white; padding: 50px; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        .drop-zone { border: 2px dashed #e2e8f0; border-radius: 20px; padding: 60px; text-align: center; transition: 0.3s; cursor: pointer; }
+        .drop-zone:hover, .drop-zone.dragover { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.05); }
+        .drop-zone i { font-size: 50px; color: #0ea5e9; margin-bottom: 20px; }
+        .file-list { margin-top: 30px; }
+        .file-card { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; background: #f1f5f9; border-radius: 12px; margin-bottom: 10px; }
+        .progress-bar { height: 6px; background: #e2e8f0; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #0ea5e9; width: 0%; transition: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="upload-page">
+        <div class="container">
+            <div class="upload-container">
+                <div style="text-align:center; margin-bottom:40px;">
+                    <h2 class="gradient-text">Dataset Importer</h2>
+                    <p>Upload research papers (PDF) or clinical text datasets to index them in the MedRAG Vector Database.</p>
+                </div>
+
+                <div class="drop-zone" id="drop-zone">
+                    <input type="file" id="file-input" multiple hidden>
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop Files Here</h3>
+                    <p>Supported formats: PDF, TXT</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('file-input').click()" style="margin-top:20px;">Browse Files</button>
+                </div>
+
+                <div class="file-list" id="file-list">
+                    <!-- Files being uploaded -->
+                </div>
+
+                <div style="margin-top:40px; text-align:center;">
+                    <a href="/chatbot" class="btn btn-outline">Go to Chatbot <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('dragover'); };
+        dropZone.ondragleave = () => { dropZone.classList.remove('dragover'); };
+        dropZone.ondrop = (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); };
+        fileInput.onchange = (e) => handleFiles(e.target.files);
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                uploadFile(file);
+            });
+        }
+
+        async function uploadFile(file) {
+            const card = document.createElement('div');
+            card.className = 'file-card';
+            card.innerHTML = `
+                <div style="flex:1;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <strong>${file.name}</strong>
+                        <span class="percent">0%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill"></div></div>
+                </div>
+            `;
+            fileList.appendChild(card);
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                card.querySelector('.progress-fill').style.backgroundColor = '#14b8a6';
+                card.querySelector('.percent').innerText = '100% - Processed';
+                card.querySelector('.progress-fill').style.width = '100%';
+            } catch (err) {
+                card.querySelector('.percent').innerText = 'Error';
+                card.querySelector('.progress-fill').style.backgroundColor = '#ef4444';
+            }
+        }
+    </script>
+</body>
+</html>

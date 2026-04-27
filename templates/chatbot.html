@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedRAG-Opt | Research Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { background: #f8fafc; height: 100vh; display: flex; flex-direction: column; }
+        .chatbot-app { display: flex; flex: 1; overflow: hidden; }
+        
+        .sidebar { width: 300px; background: #0f172a; color: white; display: flex; flex-direction: column; padding: 20px; }
+        .sidebar-header { font-size: 20px; font-weight: 800; color: #0ea5e9; margin-bottom: 30px; }
+        .doc-list { flex: 1; overflow-y: auto; }
+        .doc-item { padding: 12px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: 0.3s; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .doc-item:hover, .doc-item.active { background: rgba(14, 165, 233, 0.2); border-left: 4px solid #0ea5e9; }
+        .doc-item i { color: #64748b; }
+        
+        .main-chat { flex: 1; display: flex; flex-direction: column; background: #fff; }
+        .chat-header { height: 70px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        
+        .chat-messages { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+        .message { max-width: 80%; padding: 15px 20px; border-radius: 20px; font-size: 15px; line-height: 1.6; }
+        .message.user { align-self: flex-end; background: #0ea5e9; color: white; border-bottom-right-radius: 4px; }
+        .message.assistant { align-self: flex-start; background: #f1f5f9; color: #1e293b; border-bottom-left-radius: 4px; border: 1px solid #e2e8f0; }
+        
+        .chat-input-area { padding: 30px; border-top: 1px solid #e2e8f0; }
+        .input-wrapper { max-width: 800px; margin: 0 auto; position: relative; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 15px; padding: 10px 20px; display: flex; align-items: center; }
+        .input-wrapper input { flex: 1; background: none; border: none; outline: none; padding: 10px; font-size: 16px; }
+        .send-btn { background: #0ea5e9; color: white; border: none; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
+        
+        .citation-tag { font-size: 11px; color: #0ea5e9; background: rgba(14, 165, 233, 0.1); padding: 2px 6px; border-radius: 4px; margin-top: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="chatbot-app">
+        <aside class="sidebar">
+            <div class="sidebar-header">MedRAG-Opt</div>
+            <a href="/upload_page" class="btn btn-primary btn-sm" style="margin-bottom:20px; text-align:center;">+ Upload New Paper</a>
+            <h5 style="font-size:12px; color:#64748b; text-transform:uppercase; margin-bottom:15px;">Your Documents</h5>
+            <div class="doc-list" id="doc-list">
+                <!-- Documents injected here -->
+            </div>
+            <div class="sidebar-footer" style="margin-top:20px;">
+                <a href="/" style="color:#64748b; text-decoration:none; font-size:14px;"><i class="fas fa-home"></i> Back to Home</a>
+            </div>
+        </aside>
+
+        <main class="main-chat">
+            <header class="chat-header">
+                <div>
+                    <h4 id="active-doc-title">Research Assistant</h4>
+                    <span id="status-badge" style="font-size:12px; color:#14b8a6;"><i class="fas fa-circle"></i> Connected</span>
+                </div>
+                <div class="chat-actions">
+                    <button class="btn btn-outline btn-sm" id="clear-chat">Clear History</button>
+                </div>
+            </header>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message assistant">
+                    <div class="message-content">
+                        Hello! Select an uploaded document from the sidebar to begin our specialized research session. I will answer strictly based on the contents of your papers.
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="user-input" placeholder="Ask anything about the active document...">
+                    <button class="send-btn" id="send-btn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+                <p style="text-align:center; font-size:12px; color:#64748b; margin-top:10px;">Powered by NLP + Medical Intelligence. Citations grounded in source data.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let activeDocId = null;
+
+        async function loadDocuments() {
+            const res = await fetch('/api/documents');
+            const docs = await res.json();
+            const list = document.getElementById('doc-list');
+            list.innerHTML = '';
+            docs.forEach(doc => {
+                const div = document.createElement('div');
+                div.className = `doc-item ${activeDocId === doc.id ? 'active' : ''}`;
+                div.innerHTML = `
+                    <span><i class="fas fa-file-alt"></i> ${doc.filename}</span>
+                    <i class="fas fa-trash delete-doc" data-id="${doc.id}"></i>
+                `;
+                div.onclick = (e) => {
+                    if (e.target.classList.contains('delete-doc')) return deleteDoc(doc.id);
+                    activeDocId = doc.id;
+                    document.getElementById('active-doc-title').innerText = doc.filename;
+                    loadDocuments();
+                };
+                list.appendChild(div);
+            });
+        }
+
+        async function deleteDoc(id) {
+            if (!confirm('Delete this document?')) return;
+            await fetch(`/api/document/${id}`, { method: 'DELETE' });
+            if (activeDocId === id) activeDocId = null;
+            loadDocuments();
+        }
+
+        function addMessage(content, role, citations = [], confidence = null) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            
+            let html = `<div class="message-content">${content}</div>`;
+            
+            if (citations.length > 0) {
+                html += `<div class="citations">`;
+                citations.forEach(c => {
+                    html += `<span class="citation-tag">Source Matched (${Math.round(c.score*100)}%)</span> `;
+                });
+                html += `</div>`;
+            }
+
+            if (confidence) {
+                html += `<div style="font-size:10px; color:#64748b; margin-top:5px;">Confidence: ${Math.round(confidence*100)}%</div>`;
+            }
+
+            div.innerHTML = html;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            addMessage(query, 'user');
+            input.value = '';
+
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query, doc_id: activeDocId })
+            });
+            const data = await res.json();
+            
+            addMessage(data.answer, 'assistant', data.citations, data.confidence);
+        }
+
+        document.getElementById('send-btn').onclick = sendMessage;
+        document.getElementById('user-input').onkeypress = (e) => { if(e.key === 'Enter') sendMessage(); };
+        document.getElementById('clear-chat').onclick = () => {
+            document.getElementById('chat-messages').innerHTML = '';
+            addMessage("History cleared. How can I help you with your research today?", "assistant");
+        };
+
+        loadDocuments();
+    </script>
+</body>
+</html>
